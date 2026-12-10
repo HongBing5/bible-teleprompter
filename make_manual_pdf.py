@@ -42,7 +42,7 @@ def soft(t): return para(t, style(10.5, SOFT, space=6))
 
 st = []
 st.append(h1('圣经提词器'))
-st.append(para('使用说明书 · 版本 1.0', style(11, SOFT, TA_CENTER, space=10)))
+st.append(para('使用说明书 · 版本 1.4.0', style(11, SOFT, TA_CENTER, space=10)))
 st.append(Spacer(1, 4))
 
 def rule():
@@ -90,8 +90,9 @@ rows = [
     [para('翻节（上一节 / 下一节）', style(10.5, INK)), para('←   →', style(10.5, INK))],
     [para('翻章（上一章 / 下一章）', style(10.5, INK)), para('↑   ↓', style(10.5, INK))],
     [para('中文 / 英文 切换', style(10.5, INK)), para('L（或在目录面板右上角点击语言胶囊）', style(10.5, INK))],
-    [para('打开目录', style(10.5, INK)), para('T（或点击左上角十字架图标）', style(10.5, INK))],
+    [para('打开 / 关闭目录', style(10.5, INK)), para('T（再按一次可关闭；或点击左上角十字架图标）', style(10.5, INK))],
     [para('关闭目录', style(10.5, INK)), para('Esc', style(10.5, INK))],
+    [para('放大 / 缩小经文字号', style(10.5, INK)), para('+  /  -（默认最小档，放大到安全边界自动停止；大小自动记忆）', style(10.5, INK))],
 ]
 kt = Table(rows, colWidths=[doc.width*0.42, doc.width*0.58])
 kt.setStyle(TableStyle([
