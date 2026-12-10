@@ -24,6 +24,7 @@
   --ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
   --serif:"Songti SC","STSong","SimSun","Noto Serif SC","Source Han Serif SC",serif;
   --ease:cubic-bezier(.4,0,.2,1);
+  --zoom:1;                 /* 经文字号缩放倍率，+ / - 键调整，默认 1（最小档） */
 }
 /* 主题二：稳重低对比，深棕黑 + 暗黄铜标题 + 暖米色正文 */
 html[data-theme="t2"]{
@@ -95,7 +96,7 @@ body{
   font-weight:600;
   letter-spacing:.16em;
   color:var(--gold);
-  font-size:clamp(24px,3.1vw,46px);
+  font-size:calc(clamp(24px,3.1vw,46px) * var(--zoom));
   margin-bottom:.55em;
   transition:font-size .26s var(--ease);
 }
@@ -163,15 +164,15 @@ body{
   font-family:var(--serif);
   font-weight:500;
   color:var(--paper);
-  font-size:clamp(28px,4.6vw,72px);
+  font-size:calc(clamp(28px,4.6vw,72px) * var(--zoom));
   line-height:1.62;
   letter-spacing:.015em;
   max-width:20em;
   text-shadow:0 2px 14px rgba(0,0,0,.35);
   transition:font-size .26s var(--ease);
 }
-.verse.long{ font-size:clamp(20px,2.9vw,42px); }
-.ref.long{ font-size:clamp(22px,2.6vw,38px); }
+.verse.long{ font-size:calc(clamp(20px,2.9vw,42px) * var(--zoom)); }
+.ref.long{ font-size:calc(clamp(22px,2.6vw,38px) * var(--zoom)); }
 
 /* latin serif when the page is in English */
 body.lang-en .verse{ font-family:"Times New Roman","Georgia",var(--serif); font-weight:400; letter-spacing:.005em; }
@@ -327,6 +328,7 @@ body.lang-en .ref{ letter-spacing:.06em; font-weight:500; }
 /* skin / theme switcher */
 .skin-wrap{ position:relative; display:flex; }
 .skin-btn{
+  position:relative;
   display:flex; align-items:center; justify-content:center;
   width:34px; height:34px; border-radius:10px;
   cursor:pointer; color:var(--paper-dim);
@@ -336,6 +338,43 @@ body.lang-en .ref{ letter-spacing:.06em; font-weight:500; }
 }
 .skin-btn:hover{ color:var(--gold); border-color:var(--gold); background:var(--gold-soft); transform:translateY(-1px); }
 .skin-btn svg{ width:18px; height:18px; display:block; }
+/* footer tool cluster: skin + coffee sit together on the left */
+.foot-tools{ display:flex; align-items:center; gap:9px; }
+.coffee-btn{
+  position:relative;
+  display:flex; align-items:center; justify-content:center;
+  width:34px; height:34px; border-radius:10px;
+  cursor:pointer; color:var(--paper-dim);
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--hair-strong);
+  transition:color .16s var(--ease), background .16s var(--ease), border-color .16s var(--ease), transform .16s var(--ease);
+  text-decoration:none;
+}
+.coffee-btn:hover{ color:var(--gold); border-color:var(--gold); background:var(--gold-soft); transform:translateY(-1px); }
+.coffee-btn svg{ width:18px; height:18px; display:block; }
+/* custom tooltip — shared by footer buttons (skin + coffee), not the slow native title */
+[data-tip]::after{
+  content:attr(data-tip);
+  position:absolute; left:50%; bottom:calc(100% + 11px);
+  transform:translateX(-50%) translateY(4px);
+  white-space:nowrap;
+  padding:6px 11px; border-radius:8px;
+  font-family:var(--ui); font-size:12px; letter-spacing:.03em; font-weight:500;
+  color:var(--paper); background:rgba(18,16,12,.98);
+  border:1px solid var(--hair-strong);
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .16s var(--ease), transform .16s var(--ease), visibility .16s;
+  z-index:65;
+}
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after{ opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); }
+/* skin button sits at the panel's left edge — anchor its bubble left so it isn't clipped */
+.skin-btn::after{ left:0; transform:translateY(4px); }
+.skin-btn:hover::after,
+.skin-btn:focus-visible::after{ transform:translateY(0); }
+/* when the theme menu is open, hide the skin tooltip so they don't overlap */
+.skin-wrap.menu-open .skin-btn::after{ opacity:0; visibility:hidden; }
 .skin-pop{
   position:absolute; bottom:calc(100% + 10px); left:0; z-index:60;
   width:236px; padding:9px;
@@ -491,8 +530,9 @@ body.lang-en .ref{ letter-spacing:.06em; font-weight:500; }
   <ul class="hints">
     <li><span>目录</span>：<b>T</b> / 点左边图标</li>
     <li><span>翻页</span>：<b>← → ↑ ↓</b></li>
-    <li><span>关闭</span>：<b>Esc</b></li>
+    <li><span>字号</span>：<b>+ -</b></li>
     <li><span>中英</span>：<b>L</b></li>
+    <li><span>关闭</span>：<b>Esc</b></li>
   </ul>
 </div>
 
@@ -526,29 +566,39 @@ body.lang-en .ref{ letter-spacing:.06em; font-weight:500; }
   <div class="crumb" id="crumb"></div>
   <div class="panel-body" id="panelBody"></div>
   <div class="panel-foot">
-    <div class="skin-wrap">
-      <button class="skin-btn" id="skinBtn" type="button" title="切换主题配色" aria-label="切换主题配色">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.9 1.6-1.8 0-.5-.2-1-.6-1.4-.4-.4-.6-.9-.6-1.4 0-1.1.9-1.8 1.8-1.8H15a3 3 0 0 0 3-3c0-2.8-2.5-4.6-6-4.6Z"/>
-          <circle cx="7.5" cy="10.5" r="1.1"/>
-          <circle cx="12" cy="7.5" r="1.1"/>
-          <circle cx="16.5" cy="10.5" r="1.1"/>
-        </svg>
-      </button>
-      <div class="skin-pop" id="skinPop">
-        <div class="skin-opt on" data-theme="t1">
-          <span class="sw" style="background:linear-gradient(135deg,#0A0A0A 0 55%,#D4AF37 55% 78%,#E8D9B5 78% 100%)"></span>
-          <span class="meta"><b>鎏金</b><small>默认 · 仪式感强</small></span>
-        </div>
-        <div class="skin-opt" data-theme="t2">
-          <span class="sw" style="background:linear-gradient(135deg,#191410 0 55%,#BC9448 55% 78%,#D9C7B0 78% 100%)"></span>
-          <span class="meta"><b>醇棕</b><small>适合长时间阅读</small></span>
-        </div>
-        <div class="skin-opt" data-theme="t3">
-          <span class="sw" style="background:linear-gradient(135deg,#0F0F0F 0 55%,#D4AF37 55% 78%,#F0EADC 78% 100%)"></span>
-          <span class="meta"><b>素白</b><small>阅读压力最小</small></span>
+    <div class="foot-tools">
+      <div class="skin-wrap">
+        <button class="skin-btn" id="skinBtn" type="button" data-tip="切换主题配色" aria-label="切换主题配色">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.9 1.6-1.8 0-.5-.2-1-.6-1.4-.4-.4-.6-.9-.6-1.4 0-1.1.9-1.8 1.8-1.8H15a3 3 0 0 0 3-3c0-2.8-2.5-4.6-6-4.6Z"/>
+            <circle cx="7.5" cy="10.5" r="1.1"/>
+            <circle cx="12" cy="7.5" r="1.1"/>
+            <circle cx="16.5" cy="10.5" r="1.1"/>
+          </svg>
+        </button>
+        <div class="skin-pop" id="skinPop">
+          <div class="skin-opt on" data-theme="t1">
+            <span class="sw" style="background:linear-gradient(135deg,#0A0A0A 0 55%,#D4AF37 55% 78%,#E8D9B5 78% 100%)"></span>
+            <span class="meta"><b>鎏金</b><small>默认 · 仪式感强</small></span>
+          </div>
+          <div class="skin-opt" data-theme="t2">
+            <span class="sw" style="background:linear-gradient(135deg,#191410 0 55%,#BC9448 55% 78%,#D9C7B0 78% 100%)"></span>
+            <span class="meta"><b>醇棕</b><small>适合长时间阅读</small></span>
+          </div>
+          <div class="skin-opt" data-theme="t3">
+            <span class="sw" style="background:linear-gradient(135deg,#0F0F0F 0 55%,#D4AF37 55% 78%,#F0EADC 78% 100%)"></span>
+            <span class="meta"><b>素白</b><small>阅读压力最小</small></span>
+          </div>
         </div>
       </div>
+      <button class="coffee-btn" id="coffeeBtn" type="button"
+              data-tip="请作者喝杯咖啡 ☕" aria-label="请作者喝杯咖啡，前往爱发电支持">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/>
+          <path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17"/>
+          <path d="M8 3v2.5M12 2.5V5"/>
+        </svg>
+      </button>
     </div>
     <span class="credit" id="credit">© Design by HongBing</span>
   </div>
@@ -960,6 +1010,56 @@ window.addEventListener('DOMContentLoaded', function () {
     renderBooks();
   }));
 
+  /* ---------- 经文字号缩放（+ / - 键） ----------
+     默认倍率 1 = 最小档，逐级放大；上限由「内容不超出画面安全边距」动态决定，
+     避免放大后经文顶到边缘或被裁切。倍率写入 localStorage 下次自动恢复。 */
+  const ZOOM_KEY = 'bible-teleprompter-zoom';
+  const ZOOM_STEPS = [1, 1.1, 1.2, 1.35, 1.5, 1.7, 1.9, 2.15, 2.45];
+  let zoomIdx = 0;
+  try {
+    const saved = Number(localStorage.getItem(ZOOM_KEY));
+    if (saved > 1) {
+      let best = 0;
+      ZOOM_STEPS.forEach((z, i) => { if (saved >= z - 0.001) best = i; });
+      zoomIdx = best;
+    }
+  } catch (e) {}
+  document.documentElement.style.setProperty('--zoom', String(ZOOM_STEPS[zoomIdx]));
+
+  // 当前字号下，正文内容是否仍在安全区内（stage 内边距即安全边距）
+  function zoomFits(z) {
+    const root = document.documentElement;
+    const prev = root.style.getPropertyValue('--zoom');
+    root.style.setProperty('--zoom', String(z));
+    // 字号带 .26s 过渡；测量前临时关掉，确保量到的是目标字号而非动画中间值
+    const vT = verseEl.style.transition, rT = refEl.style.transition;
+    verseEl.style.transition = 'none';
+    refEl.style.transition = 'none';
+    const cs = getComputedStyle(stage);
+    const divider = document.querySelector('.divider');
+    const availH = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const availW = stage.clientWidth  - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const usedH = refEl.getBoundingClientRect().height
+                + parseFloat(getComputedStyle(refEl).marginBottom || 0)
+                + divider.offsetHeight
+                + parseFloat(getComputedStyle(divider).marginBottom || 0)
+                + verseEl.getBoundingClientRect().height;
+    const usedW = Math.max(refEl.getBoundingClientRect().width,
+                           verseEl.getBoundingClientRect().width,
+                           verseEl.scrollWidth, refEl.scrollWidth);
+    root.style.setProperty('--zoom', prev || '1');
+    verseEl.style.transition = vT;
+    refEl.style.transition = rT;
+    return usedH <= availH && usedW <= availW;
+  }
+  function applyZoom(idx) {
+    idx = Math.max(0, Math.min(ZOOM_STEPS.length - 1, idx));
+    if (idx !== 0 && !zoomFits(ZOOM_STEPS[idx])) return;   // 放大到顶则忽略
+    zoomIdx = idx;
+    document.documentElement.style.setProperty('--zoom', String(ZOOM_STEPS[zoomIdx]));
+    try { localStorage.setItem(ZOOM_KEY, String(ZOOM_STEPS[zoomIdx])); } catch (e) {}
+  }
+
   /* ---------- keyboard ---------- */
   document.addEventListener('keydown', (e) => {
     if (panel.classList.contains('open')) {
@@ -969,6 +1069,8 @@ window.addEventListener('DOMContentLoaded', function () {
     }
     if (e.key === 't' || e.key === 'T') { openTOC(); return; }
     if (e.key === 'l' || e.key === 'L') { e.preventDefault(); setLang(lang === 'en' ? 'zh' : 'en'); return; }
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); applyZoom(zoomIdx + 1); return; }
+    if (e.key === '-' || e.key === '_') { e.preventDefault(); applyZoom(zoomIdx - 1); return; }
     if (e.key === 'Escape') { return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); goNext(); }
     else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); goPrev(); }
@@ -1012,7 +1114,7 @@ window.addEventListener('DOMContentLoaded', function () {
      软件本身完全离线可用；仅在「服务器上有新版本」时让底部署名闪烁提醒。
      用户点一下签名即可打开下载页（或关掉不下载），看过该版本后不再闪烁。
      断网 / 取不到版本信息时静默处理，绝不影响正常使用。 */
-  const APP_VERSION = '1.3.0';
+  const APP_VERSION = '1.4.0';
   //  GitHub 仓库（owner/repo ） 
   const UPDATE_INFO_URL = 'https://raw.githubusercontent.com/HongBing5/bible-teleprompter/main/version.json';
   const UPDATE_FALLBACK_URL = 'https://github.com/HongBing5/bible-teleprompter/releases/latest';
@@ -1096,19 +1198,40 @@ window.addEventListener('DOMContentLoaded', function () {
   applyTheme(saved);
 
   if (btn && pop) {
+    var wrap = btn.parentNode;
+    function syncMenu() { wrap.classList.toggle('menu-open', pop.classList.contains('show')); }
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
       pop.classList.toggle('show');
+      syncMenu();
     });
     opts.forEach(function (o) {
       o.addEventListener('click', function (e) {
         e.stopPropagation();
         applyTheme(o.dataset.theme);
         pop.classList.remove('show');
+        syncMenu();
       });
     });
-    document.addEventListener('click', function () { pop.classList.remove('show'); });
+    document.addEventListener('click', function () { pop.classList.remove('show'); syncMenu(); });
   }
+})();
+</script>
+<script>
+/* 咖啡按钮 → 爱发电赞助页（沿用 pywebview 外部浏览器通道） */
+(function () {
+  var btn = document.getElementById('coffeeBtn');
+  var URL = 'https://ifdian.net/a/hongbing5';
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    try {
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.open_url) {
+        window.pywebview.api.open_url(URL);
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    window.open(URL, '_blank');
+  });
 })();
 </script>
 <script>

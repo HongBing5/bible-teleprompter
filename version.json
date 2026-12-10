@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "url": "https://github.com/HongBing5/bible-teleprompter/releases/latest",
-  "note": "新增 macOS 版本（.app 客户端，云端打包）；修复 macOS 上目录网格塌成单列、按钮占满整行的问题；T 键改为开关，目录打开时再按一次即可关闭"
+  "note": "新增咖啡赞助按钮（悬停提示，点击跳转爱发电）；新增 +/- 键放大缩小经文字号（默认最小档，自动限制不超出安全边距）；主题按钮提示改为同款气泡"
 }
